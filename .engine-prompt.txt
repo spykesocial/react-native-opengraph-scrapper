@@ -1,7 +1,7 @@
 Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper and make sure the project builds cleanly. Fix ALL breakage you cause or find. Leave the project in a working state.
 
 ## Vulnerabilities
-- `glob`: >= 13.0.5, <= 14.0.5 → 14.0.6 (moderate) — Glob : `ignore` patterns lack the braceExpandMax limit applied to `pattern`
+- `minimatch`: >= 7.0.0, < 11.0.1 → 11.0.1 (moderate) — minimatch has potential denial of service via globparts amplification
 
 ## How you work — step by step
 
@@ -13,5 +13,5 @@ Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper 
 6. **Never give up early**. Try at least 5 different approaches before concluding something cannot be fixed.
 
 ## Done when
-- `glob`: package.json declares >= 14.0.6 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
+- `minimatch`: package.json declares >= 11.0.1 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
 - The build passes clean.
