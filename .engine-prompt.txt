@@ -1,13 +1,17 @@
 Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper and make sure the project builds cleanly. Fix ALL breakage you cause or find. Leave the project in a working state.
 
 ## Vulnerabilities
-- `shell-quote`: >= 1.8.4, < 1.11.0 → 1.11.0 (critical) — shell-quote: `quote()` command injection via a line terminator in a token after a `{ comment }` token
+- `glob`: >= 13.0.5, <= 14.0.5 → 14.0.6 (moderate) — Glob : `ignore` patterns lack the braceExpandMax limit applied to `pattern`
 
 ## How you work — step by step
 
-1. **Analyze**: Read package.json, understand the dependency tree for each package.
-2. **Update all at once**: Apply all fixes to package.json (version bumps, resolutions, overrides). Do them all before installing.
+1. **Analyze**: Read package.json AND the lockfile (yarn.lock / package-lock.json / pnpm-lock.yaml); understand the dependency tree for each package.
+2. **Update all at once**: Apply all fixes (bump declared versions in `dependencies`/`devDependencies` — `resolutions`/`overrides` never override a direct dependency; pins only for transitive copies). Do them all before installing.
 3. **Install**: Run the package manager install. If install fails, fix it (missing peers, conflicts, resolution issues).
 4. **Build**: Run `.engine/agents/build.sh`. If it fails, diagnose it with the protocol below — research the error online before theorizing.
 5. **Re-verify**: Run the build again after every fix. Repeat until the build passes clean.
 6. **Never give up early**. Try at least 5 different approaches before concluding something cannot be fixed.
+
+## Done when
+- `glob`: package.json declares >= 14.0.6 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
+- The build passes clean.
