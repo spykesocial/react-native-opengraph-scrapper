@@ -1,7 +1,7 @@
 Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper and make sure the project builds cleanly. Fix ALL breakage you cause or find. Leave the project in a working state.
 
 ## Vulnerabilities
-- `cross-spawn`: >= 7.0.0, < 7.1.0 → 7.1.0 (critical) — cross-spawn: Command injection on Windows when spawning batch files
+- `minimatch`: >= 11.0.0, <= 11.0.6 → 11.0.7 (high) — minimatch: Quadratic compile time for long wildcard patterns (regression in 11.0.0 `mergeRows`)
 
 ## How you work — step by step
 
@@ -13,5 +13,5 @@ Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper 
 6. **Never give up early**. Try at least 5 different approaches before concluding something cannot be fixed.
 
 ## Done when
-- `cross-spawn`: package.json declares >= 7.1.0 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
+- `minimatch`: package.json declares >= 11.0.7 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
 - The build passes clean.
