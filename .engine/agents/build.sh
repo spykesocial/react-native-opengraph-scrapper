@@ -9,8 +9,6 @@ unset TURBOPACK || true
 mkdir -p "$ROOT/.engine/agents/out"
 LOG="$ROOT/.engine/agents/out/build-$(date +%s).log"
 
-if [[ -f yarn.lock ]]; then PM=yarn; elif [[ -f pnpm-lock.yaml ]]; then PM=pnpm; else PM=npm; fi
-echo "[build] package manager: $PM"
 echo "[build] log: $LOG"
 
 # Bound every step so a wedged package manager or build fails fast and visibly
@@ -25,6 +23,46 @@ run_bounded() {
     "$@"
   fi
 }
+
+# ── Go lane: go.mod repos build with the Go toolchain (mirrors the engine's
+# verifyBuild and the production Dockerfile: go mod download + go build).
+# Pure Go repos skip the Node lane entirely; repos with both run both.
+if [[ -f go.mod ]]; then
+  export PATH="$PATH:/usr/local/go/bin:/root/go/bin"
+  echo "[build] go.mod detected - Go project; building like the production Dockerfile"
+  echo "[build] go mod download (max 10min)..."
+  run_bounded 600 go mod download >> "$LOG" 2>&1
+  CODE=$?
+  if [[ $CODE -ne 0 ]]; then
+    if [[ $CODE -eq 124 ]]; then
+      echo "GO MOD DOWNLOAD TIMED OUT after 600s — last 40 lines:"
+    else
+      echo "GO MOD DOWNLOAD FAILED — last 40 lines:"
+    fi
+    tail -n 40 "$LOG"
+    exit 1
+  fi
+  echo "[build] running go build ./... (max 15min)..."
+  run_bounded 900 env CGO_ENABLED=1 go build ./... >> "$LOG" 2>&1
+  CODE=$?
+  if [[ $CODE -eq 124 ]]; then
+    echo "GO BUILD TIMED OUT after 900s — last 60 lines:"
+    tail -n 60 "$LOG"
+    exit 1
+  fi
+  if [[ $CODE -ne 0 ]]; then
+    echo "BUILD FAIL (go build exit $CODE) — last 60 lines:"
+    tail -n 60 "$LOG"
+    exit 1
+  fi
+  echo "BUILD PASS (go build ./...)"
+  if [[ ! -f package.json ]]; then
+    exit 0
+  fi
+fi
+
+if [[ -f yarn.lock ]]; then PM=yarn; elif [[ -f pnpm-lock.yaml ]]; then PM=pnpm; else PM=npm; fi
+echo "[build] package manager: $PM"
 
 # Dependencies MUST include devDependencies (typescript, tailwind plugins,
 # @types/* live there). yarn/npm treat NODE_ENV=production (or the production
