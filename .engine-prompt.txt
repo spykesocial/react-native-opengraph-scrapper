@@ -1,7 +1,7 @@
 Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper and make sure the project builds cleanly. Fix ALL breakage you cause or find. Leave the project in a working state.
 
 ## Vulnerabilities
-- `terser`: >= 5.0.0, < 5.51.3 → 5.51.3 (moderate) — Terser: Input sourcemap sourcesContent leaks, revealing input source code
+- `cross-spawn`: >= 7.0.0, < 7.1.1 → 7.1.1 (high) — cross-spawn: Command injection on Windows when the command is not a plain program name or path
 
 ## How you work — step by step
 
@@ -13,5 +13,5 @@ Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper 
 6. **Never give up early**. Try at least 5 different approaches before concluding something cannot be fixed.
 
 ## Done when
-- `terser`: package.json declares >= 5.51.3 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
+- `cross-spawn`: package.json declares >= 7.1.1 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
 - The build passes clean.
