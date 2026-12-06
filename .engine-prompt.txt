@@ -1,7 +1,7 @@
 Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper and make sure the project builds cleanly. Fix ALL breakage you cause or find. Leave the project in a working state.
 
 ## Vulnerabilities
-- `minimatch`: >= 11.0.6, <= 11.0.9 → 11.0.10 (low) — minimatch: Proto Key Bypasses Cache-Key Weighting in minimatch's Shared Matcher Cache
+- `terser`: >= 5.0.0, < 5.51.3 → 5.51.3 (moderate) — Terser: Input sourcemap sourcesContent leaks, revealing input source code
 
 ## How you work — step by step
 
@@ -13,5 +13,5 @@ Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper 
 6. **Never give up early**. Try at least 5 different approaches before concluding something cannot be fixed.
 
 ## Done when
-- `minimatch`: package.json declares >= 11.0.10 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
+- `terser`: package.json declares >= 5.51.3 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
 - The build passes clean.

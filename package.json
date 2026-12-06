@@ -77,7 +77,8 @@
     "minimatch": "11.0.10",
     "brace-expansion": "5.0.12",
     "glob": "14.0.6",
-    "cross-spawn": "7.1.0"
+    "cross-spawn": "7.1.0",
+    "terser": "5.51.3"
   },
   "repository": {
     "type": "git",
