@@ -1,7 +1,7 @@
 Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper and make sure the project builds cleanly. Fix ALL breakage you cause or find. Leave the project in a working state.
 
 ## Vulnerabilities
-- `parse5`: >= 7.0.0, < 8.1.1 → 8.1.1 (high) — parse5: denial of service through incorrect low-surrogate pairing
+- `domutils`: >= 3.1.0, <= 4.0.2 → 4.1.0 (moderate) — domutils: Deeply nested documents make find() and findAll() take quadratic time
 
 ## How you work — step by step
 
@@ -14,5 +14,5 @@ Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper 
 7. **Never give up early**. Try at least 5 different approaches before concluding something cannot be fixed.
 
 ## Done when
-- `parse5`: package.json declares >= 8.1.1 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
+- `domutils`: package.json declares >= 4.1.0 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
 - The build passes clean.
