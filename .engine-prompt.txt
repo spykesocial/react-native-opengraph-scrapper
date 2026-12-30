@@ -1,7 +1,7 @@
 Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper and make sure the project builds cleanly. Fix ALL breakage you cause or find. Leave the project in a working state.
 
 ## Vulnerabilities
-- `domutils`: >= 3.1.0, <= 4.0.2 → 4.1.0 (moderate) — domutils: Deeply nested documents make find() and findAll() take quadratic time
+- `minimatch`: >= 11.0.0, < 11.0.25 → 11.0.25 (moderate) — minimatch: Superlinear Compile-Time CPU DoS in mergeRows via Repeated #mergeKeys Recomputation
 
 ## How you work — step by step
 
@@ -14,5 +14,5 @@ Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper 
 7. **Never give up early**. Try at least 5 different approaches before concluding something cannot be fixed.
 
 ## Done when
-- `domutils`: package.json declares >= 4.1.0 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
+- `minimatch`: package.json declares >= 11.0.25 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
 - The build passes clean.
