@@ -1,4 +1,5 @@
 import openGraphScraper from '@spykesocial/react-native-opengraph-scrapper';
+import type { OpenGraphScraperOptions } from '../../src/types.js';
 import { createMockFetchResponse } from '../helpers/mockFetch.js';
 
 const basicHTML = `
@@ -408,6 +409,68 @@ describe('return openGraphScraper', function () {
             expect(scraperResponse(data.response).body).to.be.eql(basicHTML);
           });
       });
+    });
+  });
+
+  context('html option defaults', function () {
+    const fallbackHTML = '<html><head><title>Page</title></head><body><img src="https://example.com/image.png" width="640" height="480"></body></html>';
+
+    it('enables image fallback by default', async function () {
+      const data = await openGraphScraper({ html: fallbackHTML });
+
+      expect(data.result.ogImage).to.eql([{
+        url: 'https://example.com/image.png',
+        width: '640',
+        height: '480',
+        type: 'png',
+      }]);
+    });
+    it('enables image fallback when the option is undefined', async function () {
+      const data = await openGraphScraper({ html: fallbackHTML, ogImageFallback: undefined });
+
+      expect(data.result.ogImage).to.eql([{
+        url: 'https://example.com/image.png',
+        width: '640',
+        height: '480',
+        type: 'png',
+      }]);
+    });
+    it('respects an explicit false option', async function () {
+      const data = await openGraphScraper({ html: fallbackHTML, ogImageFallback: false });
+
+      expect(data.result.ogImage).to.equal(undefined);
+    });
+    it('accepts an explicitly empty HTML string', async function () {
+      const data = await openGraphScraper({ html: '' });
+
+      expect(data.error).to.equal(false);
+      expect(data.result.success).to.equal(true);
+      expect(data.result.requestUrl).to.equal(null);
+      expect(scraperResponse(data.response).body).to.equal('');
+    });
+    it('scrapes the URL when html is null or false', async function () {
+      const fetchStub = sandbox.stub(global, 'fetch').callsFake(async () => createMockFetchResponse(basicHTML));
+
+      for (const html of [null, false]) {
+        const options = { url: 'https://example.com', html } as unknown as OpenGraphScraperOptions;
+        const data = await openGraphScraper(options);
+
+        expect(data.result.success).to.equal(true);
+        expect(data.result.ogTitle).to.equal('test page');
+        expect(data.result.requestUrl).to.equal('https://example.com');
+      }
+      expect(fetchStub.callCount).to.equal(2);
+    });
+    it('returns a scraper error for missing or null options', async function () {
+      for (const options of [undefined, null]) {
+        try {
+          await openGraphScraper(options as unknown as OpenGraphScraperOptions);
+          expect.fail('Expected Invalid URL');
+        } catch (error) {
+          expect(error).to.have.property('error', true);
+          expect(error).to.have.nested.property('result.error', 'Invalid URL');
+        }
+      }
     });
   });
 

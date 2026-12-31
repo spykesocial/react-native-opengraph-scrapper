@@ -72,7 +72,7 @@ const fallback = (ogObject: OpenGraphResult, options: OpenGraphScraperOptions, $
     const audioElementValue = $('audio').attr('src');
     const audioSourceElementValue = $('audio > source').attr('src');
     if (doesElementExist('audio', 'src', $) && audioElementValue) {
-      if (audioElementValue.startsWith('https')) {
+      if (/^https:/i.test(audioElementValue)) {
         ogObject.ogAudioSecureURL = audioElementValue;
       } else {
         ogObject.ogAudioURL = audioElementValue;
@@ -80,7 +80,7 @@ const fallback = (ogObject: OpenGraphResult, options: OpenGraphScraperOptions, $
       const audioElementTypeValue = $('audio').attr('type');
       if (!ogObject.ogAudioType && doesElementExist('audio', 'type', $)) ogObject.ogAudioType = audioElementTypeValue;
     } else if (doesElementExist('audio > source', 'src', $) && audioSourceElementValue) {
-      if (audioSourceElementValue.startsWith('https')) {
+      if (/^https:/i.test(audioSourceElementValue)) {
         ogObject.ogAudioSecureURL = audioSourceElementValue;
       } else {
         ogObject.ogAudioURL = audioSourceElementValue;

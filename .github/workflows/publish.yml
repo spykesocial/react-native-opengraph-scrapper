@@ -4,14 +4,15 @@ stages:
   - publish
 
 variables:
-  NODE_VERSION: "20"
+  NODE_VERSION: "22"
 
 test:
   stage: test
   image: node:${NODE_VERSION}
   script:
-    - npm ci
-    - npm test
+    - npm install --global yarn@1.22.22
+    - yarn install --frozen-lockfile
+    - yarn test
 
 publish:
   stage: publish
@@ -22,8 +23,9 @@ publish:
   script:
     # Ensure npm 11.5.1 or later is installed
     - npm install -g npm@latest
-    - npm ci
-    - npm run build --if-present
+    - npm install --global yarn@1.22.22
+    - yarn install --frozen-lockfile
+    - yarn run build
     - npm publish
   only:
     - tags

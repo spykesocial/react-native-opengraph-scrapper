@@ -23,8 +23,8 @@ export const validate = (
 
 export const findImageTypeFromUrl = (url: string) => {
   let type = url.split('.').pop() || '';
-  [type] = type.split('?');
-  return type;
+  [type] = type.split(/[?#]/);
+  return type.toLowerCase();
 };
 
 export const isImageTypeValid = (type: string) => {
@@ -45,7 +45,7 @@ export const isImageTypeValid = (type: string) => {
     'tiff',
     'webp',
   ];
-  return validImageTypes.includes(type);
+  return validImageTypes.includes(type.toLowerCase());
 };
 
 export const isThisANonHTMLUrl = (url: string) => {
@@ -86,8 +86,8 @@ export const isThisANonHTMLUrl = (url: string) => {
     '.txt',
     '.pdf',
   ];
-  const extension = findImageTypeFromUrl(url);
-  return invalidImageTypes.some((type) => `.${extension}`.includes(type));
+  const cleanUrl = url.split(/[?#]/, 1)[0].toLowerCase();
+  return invalidImageTypes.some((type) => cleanUrl.endsWith(type));
 };
 
 export const removeNestedUndefinedValues = <T extends Record<string, unknown>>(object: T): T => {

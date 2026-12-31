@@ -1,7 +1,10 @@
 {
   "extends": "./tsconfig.src.json",
   "compilerOptions": {
-    "types": ["mocha", "chai"]
+    "types": ["mocha", "chai"],
+    "paths": {
+      "@spykesocial/react-native-opengraph-scrapper": ["./src/index.ts"]
+    }
   },
   "include": ["tests/**/*.ts"]
 }

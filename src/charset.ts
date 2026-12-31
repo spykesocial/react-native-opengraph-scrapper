@@ -18,7 +18,12 @@ export function find(obj: CharsetInput, data?: string | null, peekSize?: number)
     if ('headers' in contentType && contentType.headers) {
       headers = contentType.headers as HeaderMap;
     }
-    contentType = headers['content-type'] || headers['Content-Type'];
+    const normalizedHeaders = Object.fromEntries(
+      Object.entries(headers)
+        .filter(([, value]) => value !== undefined && value !== null && value !== '')
+        .map(([key, value]) => [key.toLowerCase(), value]),
+    );
+    contentType = normalizedHeaders['content-type'];
   }
 
   if (typeof contentType === 'string') {

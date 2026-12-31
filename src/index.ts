@@ -9,7 +9,7 @@ import type {
 
 const buildErrorResult = (options: OpenGraphScraperOptions, exception: unknown): OpenGraphResult => ({
   success: false,
-  requestUrl: options.url,
+  requestUrl: options?.url,
   error: exception instanceof Error ? exception.message : String(exception),
   errorDetails: exception instanceof Error ? exception : new Error(String(exception)),
 });
@@ -20,7 +20,7 @@ export async function run(
 ): Promise<void>;
 export async function run(options: OpenGraphScraperOptions): Promise<PromiseScraperSuccess>;
 export async function run(
-  options: OpenGraphScraperOptions,
+  options: OpenGraphScraperOptions = {},
   callback?: OpenGraphScraperCallback,
 ): Promise<PromiseScraperSuccess | void> {
   const hasCallback = typeof callback === 'function';

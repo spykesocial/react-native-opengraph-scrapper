@@ -6,6 +6,18 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 unset TURBOPACK || true
 
+# This is a verification build, never a deployment: the project's postbuild must
+# not upload to the live CDN, purge it or turn maintenance on. Mirrors
+# DEPLOY_ACCESS_OFF in the engine's build-env.ts. Blank (not unset) so .env files
+# cannot fill the values back in. BUNNY_*_UPLOAD_ENABLED stays untouched because
+# the compiled asset URLs depend on it.
+export CI= DOKPLOY= DOKPLOY_DEPLOYMENT_ID= DOKPLOY_API_KEY=
+export BUNNY_ACCOUNT_API_KEY= BUNNY_DEPLOYMENT_STORAGE_API_KEY=
+export BUNNY_DEPLOYMENT_FORCE_UPLOAD=0 BUNNY_DEPLOYMENT_PRUNE=0 BUNNY_DEPLOYMENT_CLEAR_BEFORE_UPLOAD=0
+export BUNNY_STATIC_ACCOUNT_API_KEY= BUNNY_STATIC_STORAGE_API_KEY=
+export BUNNY_STATIC_FORCE_UPLOAD=0 BUNNY_STATIC_CLEAR_BEFORE_UPLOAD=0
+export STORAGEZONE_API_KEY= ACCOUNT_KEY=
+
 mkdir -p "$ROOT/.engine/agents/out"
 LOG="$ROOT/.engine/agents/out/build-$(date +%s).log"
 

@@ -121,4 +121,19 @@ Failed promise calls reject with:
 | `peekSize` | Number of bytes/chars used when detecting charset. | `1024` | |
 | `urlValidatorSettings` | Options passed to `validator.isURL`. | Default URL validation settings | |
 
+## Development
+
+Development requires Node.js 22.13 or later in the 22.x line, or Node.js 24.3 or later.
+This repository uses Yarn 1 and the committed `yarn.lock`:
+
+```bash
+yarn install --frozen-lockfile
+yarn run build
+yarn run test
+```
+
+The install hook in `scripts/restore-domutils-adapter.mjs` restores the seven DOM type-guard exports expected by Cheerio.
+It keeps the patched `domutils` 4 implementation and is idempotent.
+Remove the hook when a published Cheerio release supports `domutils` 4.
+
 [Thanks](https://github.com/chrisuehlinger/openGraphScraperLite)

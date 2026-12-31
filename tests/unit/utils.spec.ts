@@ -1,4 +1,4 @@
-import * as utils from '../../dist/utils.js';
+import * as utils from '../../src/utils.js';
 
 const validateUrl = (
   urls: string[],
@@ -196,6 +196,18 @@ describe('utils', function () {
       const type = utils.findImageTypeFromUrl('image');
       expect(type).to.eql('image');
     });
+    it('uppercase image URLs', function () {
+      const type = utils.findImageTypeFromUrl('https://example.com/image.PNG');
+      expect(type).to.eql('png');
+    });
+    it('image URLs with a fragment', function () {
+      const type = utils.findImageTypeFromUrl('https://example.com/image.png#preview');
+      expect(type).to.eql('png');
+    });
+    it('image URLs encoded in query strings', function () {
+      const type = utils.findImageTypeFromUrl('https://example.com/image-loader?src=https%3A%2F%2Fexample.com%2Fimage.jpeg');
+      expect(type).to.eql('jpeg');
+    });
   });
 
   describe('isImageTypeValid', function () {
@@ -206,6 +218,10 @@ describe('utils', function () {
     it('when type is foo', function () {
       const valid = utils.isImageTypeValid('foo');
       expect(valid).to.eql(false);
+    });
+    it('when type is uppercase PNG', function () {
+      const valid = utils.isImageTypeValid('PNG');
+      expect(valid).to.eql(true);
     });
   });
 
@@ -228,6 +244,18 @@ describe('utils', function () {
     });
     it('when domain in url contains a non HTML string (.mov) no extension on path', function () {
       const valid = utils.isThisANonHTMLUrl('www.mov.com/bar');
+      expect(valid).to.eql(false);
+    });
+    it('when url has a compound archive extension', function () {
+      const valid = utils.isThisANonHTMLUrl('https://example.com/archive.tar.gz?download=1');
+      expect(valid).to.eql(true);
+    });
+    it('when url has an uppercase PDF extension and a fragment', function () {
+      const valid = utils.isThisANonHTMLUrl('https://example.com/report.PDF#page=2');
+      expect(valid).to.eql(true);
+    });
+    it('when a path segment contains a non HTML extension', function () {
+      const valid = utils.isThisANonHTMLUrl('https://example.com/file.pdf/index.html');
       expect(valid).to.eql(false);
     });
   });

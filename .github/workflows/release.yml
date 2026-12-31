@@ -16,11 +16,12 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
+          node-version: 22
+          cache: yarn
 
-      - run: npm ci
-      - run: npm run build
+      - run: npm install --global yarn@1.22.22
+      - run: yarn install --frozen-lockfile
+      - run: yarn run build
       - run: npm pack
 
       - name: Create GitHub Release
