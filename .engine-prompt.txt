@@ -1,7 +1,7 @@
 Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper and make sure the project builds cleanly. Fix ALL breakage you cause or find. Leave the project in a working state.
 
 ## Vulnerabilities
-- `minimatch`: >= 11.0.0, < 11.0.25 → 11.0.25 (moderate) — minimatch: Superlinear Compile-Time CPU DoS in mergeRows via Repeated #mergeKeys Recomputation
+- `glob`: >= 14.0.6, < 14.0.8 → 14.0.8 (moderate) — Glob: Incomplete fix for CVE-2026-144291 still drops absolute ignore in bundled build when root has braces and windowsPathsNoEscape is set
 
 ## How you work — step by step
 
@@ -14,5 +14,5 @@ Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper 
 7. **Never give up early**. Try at least 5 different approaches before concluding something cannot be fixed.
 
 ## Done when
-- `minimatch`: package.json declares >= 11.0.25 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
+- `glob`: package.json declares >= 14.0.8 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
 - The build passes clean.
