@@ -49,8 +49,8 @@ var validate = (url, timeout, urlValidatorSettings) => ({
 });
 var findImageTypeFromUrl = (url) => {
   let type = url.split(".").pop() || "";
-  [type] = type.split("?");
-  return type;
+  [type] = type.split(/[?#]/);
+  return type.toLowerCase();
 };
 var isImageTypeValid = (type) => {
   const validImageTypes = [
@@ -70,7 +70,7 @@ var isImageTypeValid = (type) => {
     "tiff",
     "webp"
   ];
-  return validImageTypes.includes(type);
+  return validImageTypes.includes(type.toLowerCase());
 };
 var isThisANonHTMLUrl = (url) => {
   const invalidImageTypes = [
@@ -110,8 +110,8 @@ var isThisANonHTMLUrl = (url) => {
     ".txt",
     ".pdf"
   ];
-  const extension = findImageTypeFromUrl(url);
-  return invalidImageTypes.some((type) => `.${extension}`.includes(type));
+  const cleanUrl = url.split(/[?#]/, 1)[0].toLowerCase();
+  return invalidImageTypes.some((type) => cleanUrl.endsWith(type));
 };
 var removeNestedUndefinedValues = (object) => {
   Object.entries(object).forEach(([key, value]) => {
@@ -186,7 +186,7 @@ var fallback = (ogObject, options, $) => {
     const audioElementValue = $("audio").attr("src");
     const audioSourceElementValue = $("audio > source").attr("src");
     if (doesElementExist("audio", "src", $) && audioElementValue) {
-      if (audioElementValue.startsWith("https")) {
+      if (/^https:/i.test(audioElementValue)) {
         ogObject.ogAudioSecureURL = audioElementValue;
       } else {
         ogObject.ogAudioURL = audioElementValue;
@@ -194,7 +194,7 @@ var fallback = (ogObject, options, $) => {
       const audioElementTypeValue = $("audio").attr("type");
       if (!ogObject.ogAudioType && doesElementExist("audio", "type", $)) ogObject.ogAudioType = audioElementTypeValue;
     } else if (doesElementExist("audio > source", "src", $) && audioSourceElementValue) {
-      if (audioSourceElementValue.startsWith("https")) {
+      if (/^https:/i.test(audioSourceElementValue)) {
         ogObject.ogAudioSecureURL = audioSourceElementValue;
       } else {
         ogObject.ogAudioURL = audioSourceElementValue;
@@ -1112,10 +1112,8 @@ var mediaSorter = (a, b) => {
   if (!(a.url && b.url)) {
     return 0;
   }
-  const aRes = a.url.match(/\.(\w{2,5})$/);
-  const aExt = aRes && aRes[1].toLowerCase() || null;
-  const bRes = b.url.match(/\.(\w{2,5})$/);
-  const bExt = bRes && bRes[1].toLowerCase() || null;
+  const aExt = findImageTypeFromUrl(a.url);
+  const bExt = findImageTypeFromUrl(b.url);
   if (aExt === "gif" && bExt !== "gif") {
     return -1;
   }
@@ -1143,7 +1141,7 @@ var zip = (array, ...args) => {
 };
 var mediaSetup = (ogObject, options) => {
   const meta = ogObject;
-  if (meta.ogImage || meta.ogImageWidth || meta.twitterImageHeight || meta.ogImageType) {
+  if (meta.ogImage || meta.ogImageWidth || meta.ogImageHeight || meta.ogImageType) {
     meta.ogImage = meta.ogImage ? meta.ogImage : [null];
     meta.ogImageWidth = meta.ogImageWidth ? meta.ogImageWidth : [null];
     meta.ogImageHeight = meta.ogImageHeight ? meta.ogImageHeight : [null];
@@ -1272,7 +1270,10 @@ function find(obj, data, peekSize) {
     if ("headers" in contentType && contentType.headers) {
       headers = contentType.headers;
     }
-    contentType = headers["content-type"] || headers["Content-Type"];
+    const normalizedHeaders = Object.fromEntries(
+      Object.entries(headers).filter(([, value]) => value !== void 0 && value !== null && value !== "").map(([key, value]) => [key.toLowerCase(), value])
+    );
+    contentType = normalizedHeaders["content-type"];
   }
   if (typeof contentType === "string") {
     matches = CHARTSET_RE.exec(contentType);
@@ -1304,6 +1305,23 @@ function buildFetchOptions(options) {
     clearTimeout: () => clearTimeout(timeoutId)
   };
 }
+function createAbortPromise(signal) {
+  let cleanup = () => void 0;
+  const promise = new Promise((_, reject) => {
+    const onAbort = () => {
+      const error = new Error("Request timed out");
+      error.name = "AbortError";
+      reject(error);
+    };
+    if (signal.aborted) {
+      onAbort();
+    } else {
+      signal.addEventListener("abort", onAbort, { once: true });
+    }
+    cleanup = () => signal.removeEventListener("abort", onAbort);
+  });
+  return { promise, cleanup };
+}
 function normalizeCharset(charset) {
   return charset === "utf8" ? "utf-8" : charset;
 }
@@ -1311,59 +1329,60 @@ async function readBodyAndCharset(response, responseHeaders, peekSize) {
   if (typeof response.arrayBuffer === "function" && typeof TextDecoder !== "undefined") {
     const bytes = new Uint8Array(await response.arrayBuffer());
     const preview = new TextDecoder("latin1").decode(bytes.slice(0, peekSize));
-    const detectedCharset = find(responseHeaders, preview, peekSize) || chardet.detect(bytes) || "utf8";
+    const detectedCharset2 = find(responseHeaders, preview, peekSize) || chardet.detect(bytes) || "utf8";
     try {
       return {
-        body: new TextDecoder(normalizeCharset(String(detectedCharset))).decode(bytes),
-        charset: detectedCharset
+        body: new TextDecoder(normalizeCharset(String(detectedCharset2))).decode(bytes),
+        charset: detectedCharset2
       };
     } catch {
       return {
         body: new TextDecoder("utf-8").decode(bytes),
-        charset: detectedCharset
+        charset: detectedCharset2
       };
     }
   }
   const body = await response.text();
-  return {
-    body,
-    charset: find(responseHeaders, body, peekSize) || chardet.detect(body)
-  };
+  const detectedCharset = find(responseHeaders, body, peekSize) || (typeof TextEncoder !== "undefined" ? chardet.detect(new TextEncoder().encode(body)) : null) || "utf8";
+  return { body, charset: detectedCharset };
 }
 var requestAndResultsFormatter = async (options) => {
   const requestUrl = options.url;
   const fetchOptions = buildFetchOptions(options);
-  let response;
+  const abort = createAbortPromise(fetchOptions.signal);
   try {
-    response = await fetch(requestUrl, {
-      headers: fetchOptions.headers,
-      signal: fetchOptions.signal
-    });
+    const response = await Promise.race([
+      fetch(requestUrl, {
+        headers: fetchOptions.headers,
+        signal: fetchOptions.signal
+      }),
+      abort.promise
+    ]);
+    const responseHeaders = headersToObject(response.headers);
+    const { body: formatBody, charset: detectedCharset } = await Promise.race([
+      readBodyAndCharset(response, responseHeaders, options.peekSize),
+      abort.promise
+    ]);
+    if (response && response.status && response.status.toString().substring(0, 1) === "4") {
+      throw new Error(`Response code ${response.status}`);
+    }
+    if (response && response.status && response.status.toString().substring(0, 1) === "5") {
+      throw new Error(`Response code ${response.status}`);
+    }
+    if (formatBody === void 0 || formatBody === "") {
+      throw new Error("Page not found");
+    }
+    const ogObject = extractMetaTags(formatBody, options);
+    if (!options.onlyGetOpenGraphInfo) {
+      ogObject.charset = detectedCharset;
+    }
+    ogObject.requestUrl = options.url;
+    ogObject.success = true;
+    return { ogObject, response };
   } finally {
     fetchOptions.clearTimeout();
+    abort.cleanup();
   }
-  const responseHeaders = headersToObject(response.headers);
-  const { body: formatBody, charset: detectedCharset } = await readBodyAndCharset(
-    response,
-    responseHeaders,
-    options.peekSize
-  );
-  if (response && response.status && response.status.toString().substring(0, 1) === "4") {
-    throw new Error(`Response code ${response.status}`);
-  }
-  if (response && response.status && response.status.toString().substring(0, 1) === "5") {
-    throw new Error(`Response code ${response.status}`);
-  }
-  if (formatBody === void 0 || formatBody === "") {
-    throw new Error("Page not found");
-  }
-  const ogObject = extractMetaTags(formatBody, options);
-  if (!options.onlyGetOpenGraphInfo) {
-    ogObject.charset = detectedCharset;
-  }
-  ogObject.requestUrl = options.url;
-  ogObject.success = true;
-  return { ogObject, response };
 };
 
 // src/openGraphScraperLite.ts
@@ -1414,11 +1433,23 @@ function normalizeScraperError(exception) {
   if (exception instanceof Error) throw exception;
   throw new Error("Page not found");
 }
-var setOptionsAndReturnOpenGraphResults = async (options) => {
-  options.customMetaTags = options.customMetaTags || [];
-  if (options.html) {
+var setOptionsAndReturnOpenGraphResults = async (options = {}) => {
+  options = options || {};
+  const requestOptions = {
+    ...options,
+    peekSize: options.peekSize ?? 1024,
+    retry: options.retry ?? 2,
+    onlyGetOpenGraphInfo: options.onlyGetOpenGraphInfo ?? false,
+    ogImageFallback: options.ogImageFallback ?? true,
+    allMedia: options.allMedia ?? false,
+    headers: options.headers || {},
+    customMetaTags: options.customMetaTags || [],
+    urlValidatorSettings: options.urlValidatorSettings || defaultUrlValidatorSettings
+  };
+  Object.assign(options, requestOptions);
+  if (typeof options.html === "string") {
     if (options.url) throw new Error("Must specify either `url` or `html`, not both");
-    const ogObject = extractMetaTags(options.html, options);
+    const ogObject = extractMetaTags(options.html, requestOptions);
     if (!options.onlyGetOpenGraphInfo) {
       ogObject.charset = "utf8";
     }
@@ -1434,30 +1465,20 @@ var setOptionsAndReturnOpenGraphResults = async (options) => {
       }
     };
   }
-  if (!options.urlValidatorSettings) {
-    options.urlValidatorSettings = defaultUrlValidatorSettings;
-  }
-  const validated = validate(options.url, options.timeout, options.urlValidatorSettings);
+  const validated = validate(requestOptions.url, requestOptions.timeout, requestOptions.urlValidatorSettings);
   if (!validated.url) throw new Error("Invalid URL");
-  options.url = validated.url;
-  options.timeout = validated.timeout;
-  const requestOptions = {
-    peekSize: 1024,
-    retry: 2,
-    onlyGetOpenGraphInfo: false,
-    ogImageFallback: true,
-    allMedia: false,
-    headers: {},
-    ...options,
-    url: options.url,
-    timeout: options.timeout
-  };
-  if (isThisANonHTMLUrl(requestOptions.url)) throw new Error("Must scrape an HTML page");
-  if (requestOptions.blacklist && requestOptions.blacklist.some((blacklistedHostname) => requestOptions.url.includes(blacklistedHostname))) {
+  const requestUrl = validated.url;
+  const timeout = validated.timeout;
+  requestOptions.url = requestUrl;
+  requestOptions.timeout = timeout;
+  options.url = requestUrl;
+  options.timeout = timeout;
+  if (isThisANonHTMLUrl(requestUrl)) throw new Error("Must scrape an HTML page");
+  if (requestOptions.blacklist && requestOptions.blacklist.some((blacklistedHostname) => requestUrl.includes(blacklistedHostname))) {
     throw new Error("Host name has been black listed");
   }
   try {
-    return await requestAndResultsFormatter(requestOptions);
+    return await requestAndResultsFormatter({ ...requestOptions, url: requestUrl, timeout });
   } catch (exception) {
     normalizeScraperError(exception);
   }
@@ -1466,11 +1487,11 @@ var setOptionsAndReturnOpenGraphResults = async (options) => {
 // src/index.ts
 var buildErrorResult = (options, exception) => ({
   success: false,
-  requestUrl: options.url,
+  requestUrl: options?.url,
   error: exception instanceof Error ? exception.message : String(exception),
   errorDetails: exception instanceof Error ? exception : new Error(String(exception))
 });
-async function run(options, callback) {
+async function run(options = {}, callback) {
   const hasCallback = typeof callback === "function";
   if (hasCallback) {
     try {

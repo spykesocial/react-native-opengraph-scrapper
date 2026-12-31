@@ -1,8 +1,9 @@
 Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper and make sure the project builds cleanly. Fix ALL breakage you cause or find. Leave the project in a working state.
 
 ## Vulnerabilities
-- `ws`: >= 7.0.0, < 7.5.15 → 7.5.15 (high) — ws: DoS via uncaught TypeError when parsing WebSocket frames
-- `ws`: >= 7.0.0, < 7.5.16 → 7.5.16 (high) — ws: DoS via event loop blocking when parsing WebSocket frames
+- `glob`: >= 14.0.0, < 14.0.9 → 14.0.9 (moderate) — Glob: Absolute `ignore` pattern silently bypassed when the `root` path contains a literal backslash on POSIX
+- `glob`: >= 10.4.0, <= 15.0.4 → 15.0.5 (moderate) — Glob: includeChildMatches:false ignore pattern built from unescaped directory name leaks children and suppresses siblings
+- `glob`: >= 9.2.0, < 15.0.14 → 15.0.14 (low) — Glob: Bypass of childrenIgnored() in GlobWalker.#step() and Processor.processPatterns() for Literal Path Prefixes
 
 ## How you work — step by step
 
@@ -15,6 +16,7 @@ Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper 
 7. **Never give up early**. Try at least 5 different approaches before concluding something cannot be fixed.
 
 ## Done when
-- `ws`: package.json declares >= 7.5.15 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
-- `ws`: package.json declares >= 7.5.16 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
+- `glob`: package.json declares >= 14.0.9 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
+- `glob`: package.json declares >= 15.0.5 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
+- `glob`: package.json declares >= 15.0.14 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
 - The build passes clean.

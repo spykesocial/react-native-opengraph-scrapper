@@ -177,6 +177,15 @@ describe('fallback', function () {
       expect(ogObject.ogAudioSecureURL).to.be.eql('https://foo.mp3');
       expect(ogObject).to.have.all.keys('ogAudioSecureURL');
     });
+    it('recognises HTTPS regardless of case', function () {
+      const audio = fallback({}, {}, cheerio.load('<audio src="HTTPS://example.com/song.mp3"></audio>'));
+      const source = fallback({}, {}, cheerio.load('<audio><source src="HTTPS://example.com/song.mp3"></audio>'));
+
+      expect(audio.ogAudioSecureURL).to.equal('HTTPS://example.com/song.mp3');
+      expect(audio.ogAudioURL).to.equal(undefined);
+      expect(source.ogAudioSecureURL).to.equal('HTTPS://example.com/song.mp3');
+      expect(source.ogAudioURL).to.equal(undefined);
+    });
     it('when there is no', function () {
       const $ = cheerio.load('<html><body><audio></body></html>');
       const ogObject = fallback({ }, { }, $);

@@ -1,4 +1,4 @@
-import * as media from '../../dist/media.js';
+import * as media from '../../src/media.js';
 import type { OpenGraphResult } from '../../src/types.js';
 
 const asOgObject = (value: Record<string, unknown>): OpenGraphResult => value as OpenGraphResult;
@@ -81,6 +81,14 @@ describe('media', function () {
       width: '300',
       height: '300',
     });
+  });
+  it('sorts GIF URLs with query strings first', function () {
+    const ogMedia = media.mediaSetup(asOgObject({
+      ogImage: ['https://example.com/photo.png', 'https://example.com/animation.GIF?width=300'],
+      ogImageType: ['image/png', 'image/gif'],
+    }), {});
+
+    expect(mediaResult(ogMedia.ogImage).url).to.equal('https://example.com/animation.GIF?width=300');
   });
   it('has no image or video', function () {
     const ogMedia = media.mediaSetup(asOgObject({
@@ -213,5 +221,19 @@ describe('media', function () {
       height: '300',
       stream: 'image/png',
     }]);
+  });
+  it('does not create an OG image from Twitter image dimensions', function () {
+    const ogMedia = media.mediaSetup(asOgObject({ twitterImageHeight: ['300'] }), {});
+
+    expect(ogMedia).to.eql({
+      twitterImage: { url: null, width: null, height: '300', alt: null },
+    });
+  });
+  it('preserves an OG image with only its height', function () {
+    const ogMedia = media.mediaSetup(asOgObject({ ogImageHeight: ['300'] }), {});
+
+    expect(ogMedia).to.eql({
+      ogImage: { url: null, width: null, height: '300', type: null },
+    });
   });
 });

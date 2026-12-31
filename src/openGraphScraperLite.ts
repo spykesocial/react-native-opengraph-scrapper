@@ -63,13 +63,25 @@ function normalizeScraperError(exception: unknown): never {
 }
 
 const setOptionsAndReturnOpenGraphResults = async (
-  options: OpenGraphScraperOptions,
+  options: OpenGraphScraperOptions = {},
 ): Promise<InternalScraperResult> => {
-  options.customMetaTags = options.customMetaTags || [];
+  options = options || {};
+  const requestOptions = {
+    ...options,
+    peekSize: options.peekSize ?? 1024,
+    retry: options.retry ?? 2,
+    onlyGetOpenGraphInfo: options.onlyGetOpenGraphInfo ?? false,
+    ogImageFallback: options.ogImageFallback ?? true,
+    allMedia: options.allMedia ?? false,
+    headers: options.headers || {},
+    customMetaTags: options.customMetaTags || [],
+    urlValidatorSettings: options.urlValidatorSettings || defaultUrlValidatorSettings,
+  };
+  Object.assign(options, requestOptions);
 
-  if (options.html) {
+  if (typeof options.html === 'string') {
     if (options.url) throw new Error('Must specify either `url` or `html`, not both');
-    const ogObject = extractMetaTags(options.html, options);
+    const ogObject = extractMetaTags(options.html, requestOptions);
     if (!options.onlyGetOpenGraphInfo) {
       ogObject.charset = 'utf8';
     }
@@ -86,40 +98,28 @@ const setOptionsAndReturnOpenGraphResults = async (
     };
   }
 
-  if (!options.urlValidatorSettings) {
-    options.urlValidatorSettings = defaultUrlValidatorSettings;
-  }
-
-  const validated = validate(options.url, options.timeout, options.urlValidatorSettings);
+  const validated = validate(requestOptions.url, requestOptions.timeout, requestOptions.urlValidatorSettings);
 
   if (!validated.url) throw new Error('Invalid URL');
 
-  options.url = validated.url;
-  options.timeout = validated.timeout;
+  const requestUrl = validated.url;
+  const timeout = validated.timeout;
+  requestOptions.url = requestUrl;
+  requestOptions.timeout = timeout;
+  options.url = requestUrl;
+  options.timeout = timeout;
 
-  const requestOptions = {
-    peekSize: 1024,
-    retry: 2,
-    onlyGetOpenGraphInfo: false,
-    ogImageFallback: true,
-    allMedia: false,
-    headers: {},
-    ...options,
-    url: options.url,
-    timeout: options.timeout,
-  };
-
-  if (isThisANonHTMLUrl(requestOptions.url)) throw new Error('Must scrape an HTML page');
+  if (isThisANonHTMLUrl(requestUrl)) throw new Error('Must scrape an HTML page');
 
   if (
     requestOptions.blacklist
-    && requestOptions.blacklist.some((blacklistedHostname) => requestOptions.url.includes(blacklistedHostname))
+    && requestOptions.blacklist.some((blacklistedHostname) => requestUrl.includes(blacklistedHostname))
   ) {
     throw new Error('Host name has been black listed');
   }
 
   try {
-    return await requestAndResultsFormatter(requestOptions);
+    return await requestAndResultsFormatter({ ...requestOptions, url: requestUrl, timeout });
   } catch (exception) {
     normalizeScraperError(exception);
   }

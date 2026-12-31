@@ -8,8 +8,8 @@ const validate = (url, timeout, urlValidatorSettings) => ({
 });
 const findImageTypeFromUrl = (url) => {
   let type = url.split(".").pop() || "";
-  [type] = type.split("?");
-  return type;
+  [type] = type.split(/[?#]/);
+  return type.toLowerCase();
 };
 const isImageTypeValid = (type) => {
   const validImageTypes = [
@@ -29,7 +29,7 @@ const isImageTypeValid = (type) => {
     "tiff",
     "webp"
   ];
-  return validImageTypes.includes(type);
+  return validImageTypes.includes(type.toLowerCase());
 };
 const isThisANonHTMLUrl = (url) => {
   const invalidImageTypes = [
@@ -69,8 +69,8 @@ const isThisANonHTMLUrl = (url) => {
     ".txt",
     ".pdf"
   ];
-  const extension = findImageTypeFromUrl(url);
-  return invalidImageTypes.some((type) => `.${extension}`.includes(type));
+  const cleanUrl = url.split(/[?#]/, 1)[0].toLowerCase();
+  return invalidImageTypes.some((type) => cleanUrl.endsWith(type));
 };
 const removeNestedUndefinedValues = (object) => {
   Object.entries(object).forEach(([key, value]) => {

@@ -1,4 +1,5 @@
 import fields from "./fields.js";
+import { findImageTypeFromUrl } from "./utils.js";
 const mediaMapperTwitterImage = (item) => ({
   url: item[0],
   width: item[1],
@@ -26,10 +27,8 @@ const mediaSorter = (a, b) => {
   if (!(a.url && b.url)) {
     return 0;
   }
-  const aRes = a.url.match(/\.(\w{2,5})$/);
-  const aExt = aRes && aRes[1].toLowerCase() || null;
-  const bRes = b.url.match(/\.(\w{2,5})$/);
-  const bExt = bRes && bRes[1].toLowerCase() || null;
+  const aExt = findImageTypeFromUrl(a.url);
+  const bExt = findImageTypeFromUrl(b.url);
   if (aExt === "gif" && bExt !== "gif") {
     return -1;
   }
@@ -57,7 +56,7 @@ const zip = (array, ...args) => {
 };
 const mediaSetup = (ogObject, options) => {
   const meta = ogObject;
-  if (meta.ogImage || meta.ogImageWidth || meta.twitterImageHeight || meta.ogImageType) {
+  if (meta.ogImage || meta.ogImageWidth || meta.ogImageHeight || meta.ogImageType) {
     meta.ogImage = meta.ogImage ? meta.ogImage : [null];
     meta.ogImageWidth = meta.ogImageWidth ? meta.ogImageWidth : [null];
     meta.ogImageHeight = meta.ogImageHeight ? meta.ogImageHeight : [null];

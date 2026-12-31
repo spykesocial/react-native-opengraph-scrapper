@@ -12,7 +12,10 @@ function find(obj, data, peekSize) {
     if ("headers" in contentType && contentType.headers) {
       headers = contentType.headers;
     }
-    contentType = headers["content-type"] || headers["Content-Type"];
+    const normalizedHeaders = Object.fromEntries(
+      Object.entries(headers).filter(([, value]) => value !== void 0 && value !== null && value !== "").map(([key, value]) => [key.toLowerCase(), value])
+    );
+    contentType = normalizedHeaders["content-type"];
   }
   if (typeof contentType === "string") {
     matches = CHARTSET_RE.exec(contentType);
