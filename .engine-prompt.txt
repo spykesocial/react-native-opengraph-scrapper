@@ -1,7 +1,8 @@
 Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper and make sure the project builds cleanly. Fix ALL breakage you cause or find. Leave the project in a working state.
 
 ## Vulnerabilities
-- `glob`: >= 14.0.6, < 14.0.8 → 14.0.8 (moderate) — Glob: Incomplete fix for CVE-2026-144291 still drops absolute ignore in bundled build when root has braces and windowsPathsNoEscape is set
+- `ws`: >= 7.0.0, < 7.5.15 → 7.5.15 (high) — ws: DoS via uncaught TypeError when parsing WebSocket frames
+- `ws`: >= 7.0.0, < 7.5.16 → 7.5.16 (high) — ws: DoS via event loop blocking when parsing WebSocket frames
 
 ## How you work — step by step
 
@@ -14,5 +15,6 @@ Fix ALL of these vulnerabilities in spykesocial/react-native-opengraph-scrapper 
 7. **Never give up early**. Try at least 5 different approaches before concluding something cannot be fixed.
 
 ## Done when
-- `glob`: package.json declares >= 14.0.8 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
+- `ws`: package.json declares >= 7.5.15 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
+- `ws`: package.json declares >= 7.5.16 AND the lockfile resolves no vulnerable version — a `resolutions`/`overrides` entry alone is not a fix, verify the lockfile entry itself.
 - The build passes clean.

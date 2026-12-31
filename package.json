@@ -81,7 +81,8 @@
     "terser": "5.51.3",
     "css-what": "8.1.0",
     "parse5": "8.1.1",
-    "domutils": "4.1.0"
+    "domutils": "4.1.0",
+    "ws": "7.5.16"
   },
   "repository": {
     "type": "git",
